@@ -50,6 +50,10 @@ A source directory the project declares for tests; Usages under it are test Usag
 The piece of code that semantic search embeds and returns: one Definition, or one top-level entry of an EDN map.
 _Avoid_: chunk, document
 
+**Document section**:
+The piece of a project's Markdown document that documentation search finds and returns: a heading with its text (together with its subsections when they are short), or a part of a long one. It has a file, a first and a last line, and the chain of headings above it. It is to documentation what a Search unit is to code.
+_Avoid_: chunk, topic, fragment
+
 **Output budget**:
 The server-wide ceiling on the size of one answer, in items and in characters, that no call can exceed.
 _Avoid_: limit (when meaning the ceiling), page size

@@ -82,3 +82,30 @@
     "склад при" ["shop.inventory/restock-product"]
     "склад если" ["shop.inventory/restock-product"]
     "склад на" ["shop.inventory/restock-product"]))
+
+(def ^:private cyrillic-script-units
+  [(unit "russian/присел" "присел")
+   (unit "russian/пересел" "пересел")
+   (unit "russian/выдачу" "выдачу")
+   (unit "russian/выдача" "выдача")])
+
+(deftest cyrillic-words-stay-whole
+  (are [query expected] (= expected (ranked-names cyrillic-script-units query))
+    "присел" ["russian/присел"]
+    "пересел" ["russian/пересел"]
+    "выдачу" ["russian/выдачу"]
+    "выдача" ["russian/выдача"]))
+
+(deftest a-cyrillic-word-ending-in-s-or-es-is-not-cut
+  (are [word cut] (let [units [(unit (str "russian/" word) word)]]
+                    (and (= [(str "russian/" word)] (ranked-names units word))
+                         (= [] (ranked-names units cut))))
+    "голос" "голо"
+    "бизнес" "бизне"))
+
+(deftest suffix-rules-apply-to-latin-words-only
+  ;; A mixed Cyrillic/Latin token is not a Latin-script word, so its
+  ;; trailing `s` must not be stripped.
+  (let [units [(unit "russian/бизнесs" "бизнесs")]]
+    (is (= ["russian/бизнесs"] (ranked-names units "бизнесs")))
+    (is (= [] (ranked-names units "бизнес")))))

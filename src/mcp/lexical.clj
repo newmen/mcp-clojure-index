@@ -78,16 +78,27 @@
             suffixes)
       word))
 
+(defn- latin-script?
+  "True when `word` contains only Latin letters and numbers, so the English
+   suffix rules can be applied without touching Cyrillic or other scripts.
+
+  String -> Boolean"
+  [word]
+  (not (re-find #"[^\p{IsLatin}\p{N}]" word)))
+
 (defn- stem
-  "A crude stem, so that `orders`, `ordered` and `ordering` all give
-   `order`, and `reduce`, `reduced` and `reducing` all give `reduc`.
+  "A crude stem of a Latin-script word, so that `orders`, `ordered` and
+   `ordering` all give `order`, and `reduce`, `reduced` and `reducing` all
+   give `reduc`. Words in other scripts, such as Cyrillic, stay whole.
 
   String -> String"
   [word]
-  (let [stripped (strip-suffix word)]
-    (cond-> stripped
-      (and (st/ends-with? stripped "e") (> (count stripped) min-stem-length))
-      (subs 0 (dec (count stripped))))))
+  (if (latin-script? word)
+    (let [stripped (strip-suffix word)]
+      (cond-> stripped
+        (and (st/ends-with? stripped "e") (> (count stripped) min-stem-length))
+        (subs 0 (dec (count stripped)))))
+    word))
 
 (defn- words
   "The stemmed words of `text`, without stop words; camelCase is split.

@@ -4,9 +4,9 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Latin words stem exactly as before (existing tests green)
-- [ ] Cyrillic words are not changed: `присел` and `пересел`, `выдачу` and `выдача` stay distinct terms
-- [ ] A Cyrillic word ending in `с` or `ес` is not cut
-- [ ] The `^:integration` case 12 test does not regress
+- [x] Latin words stem exactly as before (existing tests green)
+- [x] Cyrillic words are not changed: `присел` and `пересел`, `выдачу` and `выдача` stay distinct terms
+- [x] A Cyrillic word ending in `с` or `ес` is not cut
+- [x] The `^:integration` case 12 test does not regress

@@ -1,5 +1,5 @@
 (ns mcp.lexical-test
-  (:require [clojure.test :refer [deftest is]]
+  (:require [clojure.test :refer [are deftest is]]
             [mcp.lexical :as sut]))
 
 (set! *warn-on-reflection* true)
@@ -22,50 +22,43 @@
    (unit "shop.orders/Customer")
    (unit "shop.orders/cancel" "Cancel an order.\n  Refunds the payment.")])
 
-(defn- names-ranked-in
+(defn- ranked-names
   "The names of `units` that `rank` returns for `query`, in order.
 
   [SearchUnit] -> String -> [String]"
   [units query]
   (mapv :name (sut/rank query units)))
 
-(defn- ranked-names
-  "The names of the test units that `rank` returns for `query`, in order.
-
-  String -> [String]"
-  [query]
-  (names-ranked-in units query))
-
 (deftest words-of-the-qualified-name-match
-  (is (= ["shop.orders/order-total"] (ranked-names "total"))))
+  (is (= ["shop.orders/order-total"] (ranked-names units "total"))))
 
 (deftest words-of-the-docstring-match
-  (is (= ["shop.orders/apply-discount"] (ranked-names "percentage discount"))))
+  (is (= ["shop.orders/apply-discount"] (ranked-names units "percentage discount"))))
 
 (deftest every-line-of-the-docstring-matches
-  (is (= ["shop.orders/cancel"] (ranked-names "refund"))))
+  (is (= ["shop.orders/cancel"] (ranked-names units "refund"))))
 
 (deftest edn-keys-and-record-names-are-split-into-words
-  (is (= [":db/connection-pool"] (ranked-names "database connection pool")))
-  (is (= ["shop.orders/Customer"] (ranked-names "customer"))))
+  (is (= [":db/connection-pool"] (ranked-names units "database connection pool")))
+  (is (= ["shop.orders/Customer"] (ranked-names units "customer"))))
 
 (deftest units-matching-more-words-rank-higher
   ;; order-total matches `price` and `quantity`, apply-discount only `code`
   (is (= ["shop.orders/order-total" "shop.orders/apply-discount"]
-         (ranked-names "price quantity code"))))
+         (ranked-names units "price quantity code"))))
 
 (deftest rare-words-weigh-more-than-common-ones
   ;; `shop` is in three names, `warehouse` in one docstring
   (is (= "shop.inventory/restock-product"
-         (first (ranked-names "shop warehouse")))))
+         (first (ranked-names units "shop warehouse")))))
 
 (deftest plural-and-past-tense-match-the-base-word
-  (is (= ["shop.inventory/restock-product"] (ranked-names "deliver unit")))
-  (is (= "shop.orders/order-total" (first (ranked-names "orders with many items")))))
+  (is (= ["shop.inventory/restock-product"] (ranked-names units "deliver unit")))
+  (is (= "shop.orders/order-total" (first (ranked-names units "orders with many items")))))
 
 (deftest stop-words-alone-match-nothing
-  (is (= [] (ranked-names "all of the an by")))
-  (is (= [] (ranked-names ""))))
+  (is (= [] (ranked-names units "all of the an by")))
+  (is (= [] (ranked-names units ""))))
 
 (def ^:private russian-units
   [(unit "shop.orders/order-total"
@@ -75,23 +68,17 @@
    (unit "shop.inventory/restock-product"
          "Добавить поставленные единицы товара обратно на склад.")])
 
-(defn- ranked-russian-names
-  "The names of the Russian test units that `rank` returns for `query`.
-
-  String -> [String]"
-  [query]
-  (names-ranked-in russian-units query))
-
 (deftest russian-stop-words-alone-match-nothing
-  (is (= [] (ranked-russian-names "для при если")))
-  (is (= [] (ranked-russian-names "и в во не что он на"))))
+  (is (= [] (ranked-names russian-units "для при если")))
+  (is (= [] (ranked-names russian-units "и в во не что он на"))))
 
 (deftest a-russian-stop-word-in-a-description-does-not-add-a-match
-  (is (= [] (ranked-russian-names "для")))
-  (is (= [] (ranked-russian-names "при")))
-  (is (= [] (ranked-russian-names "если")))
-  (is (= ["shop.inventory/restock-product"] (ranked-russian-names "склад")))
-  (is (= ["shop.inventory/restock-product"] (ranked-russian-names "склад для")))
-  (is (= ["shop.inventory/restock-product"] (ranked-russian-names "склад при")))
-  (is (= ["shop.inventory/restock-product"] (ranked-russian-names "склад если")))
-  (is (= ["shop.inventory/restock-product"] (ranked-russian-names "склад на"))))
+  (are [query expected] (= expected (ranked-names russian-units query))
+    "для" []
+    "при" []
+    "если" []
+    "склад" ["shop.inventory/restock-product"]
+    "склад для" ["shop.inventory/restock-product"]
+    "склад при" ["shop.inventory/restock-product"]
+    "склад если" ["shop.inventory/restock-product"]
+    "склад на" ["shop.inventory/restock-product"]))

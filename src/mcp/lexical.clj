@@ -21,6 +21,10 @@
   0.75)
 
 (def ^:private english-stop-words
+  "Function words that carry no meaning for lexical matching in English
+   text.
+
+  #{String}"
   #{"a" "about" "after" "all" "an" "and" "any" "are" "as" "at" "be" "by"
     "each" "every" "for" "from" "how" "if" "in" "into" "is" "it" "its" "of" "on"
     "or" "so" "that" "the" "their" "this" "to" "when" "where" "which" "with"})

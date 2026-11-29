@@ -4,8 +4,8 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] A query made only of Russian stop words finds no lexical match
-- [ ] A Russian stop word in a Description does not add to a unit's lexical score
-- [ ] Every existing lexical and `semantic_search` test passes unchanged
+- [x] A query made only of Russian stop words finds no lexical match
+- [x] A Russian stop word in a Description does not add to a unit's lexical score
+- [x] Every existing lexical and `semantic_search` test passes unchanged

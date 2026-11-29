@@ -22,12 +22,19 @@
    (unit "shop.orders/Customer")
    (unit "shop.orders/cancel" "Cancel an order.\n  Refunds the payment.")])
 
+(defn- names-ranked-in
+  "The names of `units` that `rank` returns for `query`, in order.
+
+  [SearchUnit] -> String -> [String]"
+  [units query]
+  (mapv :name (sut/rank query units)))
+
 (defn- ranked-names
   "The names of the test units that `rank` returns for `query`, in order.
 
   String -> [String]"
   [query]
-  (mapv :name (sut/rank query units)))
+  (names-ranked-in units query))
 
 (deftest words-of-the-qualified-name-match
   (is (= ["shop.orders/order-total"] (ranked-names "total"))))
@@ -59,3 +66,32 @@
 (deftest stop-words-alone-match-nothing
   (is (= [] (ranked-names "all of the an by")))
   (is (= [] (ranked-names ""))))
+
+(def ^:private russian-units
+  [(unit "shop.orders/order-total"
+         "Сумма цены, умноженной на количество, для всех позиций заказа.")
+   (unit "shop.orders/apply-discount"
+         "Уменьшить сумму на процент скидки, если есть код при заказе.")
+   (unit "shop.inventory/restock-product"
+         "Добавить поставленные единицы товара обратно на склад.")])
+
+(defn- ranked-russian-names
+  "The names of the Russian test units that `rank` returns for `query`.
+
+  String -> [String]"
+  [query]
+  (names-ranked-in russian-units query))
+
+(deftest russian-stop-words-alone-match-nothing
+  (is (= [] (ranked-russian-names "для при если")))
+  (is (= [] (ranked-russian-names "и в во не что он на"))))
+
+(deftest a-russian-stop-word-in-a-description-does-not-add-a-match
+  (is (= [] (ranked-russian-names "для")))
+  (is (= [] (ranked-russian-names "при")))
+  (is (= [] (ranked-russian-names "если")))
+  (is (= ["shop.inventory/restock-product"] (ranked-russian-names "склад")))
+  (is (= ["shop.inventory/restock-product"] (ranked-russian-names "склад для")))
+  (is (= ["shop.inventory/restock-product"] (ranked-russian-names "склад при")))
+  (is (= ["shop.inventory/restock-product"] (ranked-russian-names "склад если")))
+  (is (= ["shop.inventory/restock-product"] (ranked-russian-names "склад на"))))

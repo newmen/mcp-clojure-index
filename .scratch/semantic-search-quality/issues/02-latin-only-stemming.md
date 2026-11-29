@@ -10,3 +10,5 @@
 - [x] Cyrillic words are not changed: `присел` and `пересел`, `выдачу` and `выдача` stay distinct terms
 - [x] A Cyrillic word ending in `с` or `ес` is not cut
 - [x] The `^:integration` case 12 test does not regress
+
+**Note:** the suffixes are ASCII, so pure Cyrillic words were never cut; the two Cyrillic criteria are guards. The change in behaviour is for mixed-script tokens (`бизнесs`), covered by `suffix-rules-apply-to-latin-words-only`. Case 12 was run against Ollama after the review fixes and passes.

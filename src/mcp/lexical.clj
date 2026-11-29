@@ -50,6 +50,9 @@
     "конечно" "всю" "между"})
 
 (def ^:private stop-words
+  "Function words of every supported language, dropped before matching.
+
+  #{String}"
   (into english-stop-words russian-stop-words))
 
 (def ^:private suffixes
@@ -85,8 +88,8 @@
 
   String -> Boolean"
   [word]
-  (and (re-find #"\p{IsLatin}" word)
-       (not (re-find #"[^\p{IsLatin}\p{N}]" word))))
+  (boolean (and (re-find #"\p{IsLatin}" word)
+                (not (re-find #"[^\p{IsLatin}\p{N}]" word)))))
 
 (defn- stem
   "A crude stem of a Latin-script word, so that `orders`, `ordered` and
@@ -103,13 +106,16 @@
     word))
 
 (defn- words
-  "The stemmed words of `text`, without stop words; camelCase is split.
+  "The stemmed words of `text`, without stop words; camelCase is split and
+   `ё` is read as `е`, so `всё` is the stop word `все` and `ёлка` matches
+   `елка`.
 
   Maybe String -> [String]"
   [text]
   (->> (st/split (-> (str text)
                     (st/replace #"(\p{Ll}|\p{N})(\p{Lu})" "$1 $2")
-                    st/lower-case)
+                    st/lower-case
+                    (st/replace "ё" "е"))
                 #"[^\p{L}\p{N}]+")
        (remove st/blank?)
        (remove stop-words)

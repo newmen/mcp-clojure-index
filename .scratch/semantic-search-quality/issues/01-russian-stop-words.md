@@ -8,4 +8,5 @@
 
 - [x] A query made only of Russian stop words finds no lexical match
 - [x] A Russian stop word in a Description does not add to a unit's lexical score
+- [x] A stop word spelled with `ё` (`её`, `ещё`, `всё`) is dropped like its `е` form in the list; `ё` and `е` match each other
 - [x] Every existing lexical and `semantic_search` test passes unchanged

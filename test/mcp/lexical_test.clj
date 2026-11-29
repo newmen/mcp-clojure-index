@@ -83,32 +83,48 @@
     "склад если" ["shop.inventory/restock-product"]
     "склад на" ["shop.inventory/restock-product"]))
 
-(def ^:private cyrillic-script-units
-  [(unit "russian/присел" "присел")
-   (unit "russian/пересел" "пересел")
-   (unit "russian/выдачу" "выдачу")
-   (unit "russian/выдача" "выдача")])
+(defn- self-named-unit
+  "A Search unit whose name and docstring are both the single `word`.
+
+  String -> SearchUnit"
+  [word]
+  (unit (str "russian/" word) word))
+
+(deftest a-russian-stop-word-spelled-with-yo-matches-nothing
+  (are [query] (= [] (ranked-names russian-units query))
+    "её"
+    "ещё"
+    "всё"))
+
+(deftest yo-and-ye-spellings-match-each-other
+  (is (= ["russian/ёлка"] (ranked-names [(self-named-unit "ёлка")] "елка")))
+  (is (= ["russian/елка"] (ranked-names [(self-named-unit "елка")] "ёлка"))))
+
+(def ^:private cyrillic-units
+  (mapv self-named-unit ["присел" "пересел" "выдачу" "выдача"]))
 
 (deftest cyrillic-words-stay-whole
-  (are [query expected] (= expected (ranked-names cyrillic-script-units query))
+  (are [query expected] (= expected (ranked-names cyrillic-units query))
     "присел" ["russian/присел"]
     "пересел" ["russian/пересел"]
     "выдачу" ["russian/выдачу"]
     "выдача" ["russian/выдача"]))
 
 (deftest a-cyrillic-word-ending-in-s-or-es-is-not-cut
-  ;; Pure Cyrillic was already left whole by the Latin-only `strip-suffix`;
-  ;; these guard against a later change that starts cutting it.
-  (are [word truncated] (let [script-units [(unit (str "russian/" word) word)]]
-                          (and (= [(str "russian/" word)] (ranked-names script-units word))
-                               (= [] (ranked-names script-units truncated))))
+  ;; The suffixes are ASCII, so they never matched a pure Cyrillic word even
+  ;; before `stem` checked the script; these guard against a later change
+  ;; that starts cutting Cyrillic endings.
+  (are [word truncated] (let [one-word-units [(self-named-unit word)]]
+                          (and (= [(str "russian/" word)] (ranked-names one-word-units word))
+                               (= [] (ranked-names one-word-units truncated))))
     "голос" "голо"
     "бизнес" "бизне"))
 
 (deftest suffix-rules-apply-to-latin-words-only
   ;; A mixed Cyrillic/Latin token is not a Latin-script word, so its trailing
   ;; `s` must not be stripped. This is the case that actually exercises the
-  ;; guard: the pure-Cyrillic words above end in Cyrillic letters, not ASCII.
-  (let [script-units [(unit "russian/бизнесs" "бизнесs")]]
-    (is (= ["russian/бизнесs"] (ranked-names script-units "бизнесs")))
-    (is (= [] (ranked-names script-units "бизнес")))))
+  ;; script check in `stem`: the pure-Cyrillic words above end in Cyrillic
+  ;; letters, not ASCII.
+  (let [one-word-units [(self-named-unit "бизнесs")]]
+    (is (= ["russian/бизнесs"] (ranked-names one-word-units "бизнесs")))
+    (is (= [] (ranked-names one-word-units "бизнес")))))

@@ -97,15 +97,18 @@
     "выдача" ["russian/выдача"]))
 
 (deftest a-cyrillic-word-ending-in-s-or-es-is-not-cut
-  (are [word cut] (let [units [(unit (str "russian/" word) word)]]
-                    (and (= [(str "russian/" word)] (ranked-names units word))
-                         (= [] (ranked-names units cut))))
+  ;; Pure Cyrillic was already left whole by the Latin-only `strip-suffix`;
+  ;; these guard against a later change that starts cutting it.
+  (are [word truncated] (let [script-units [(unit (str "russian/" word) word)]]
+                          (and (= [(str "russian/" word)] (ranked-names script-units word))
+                               (= [] (ranked-names script-units truncated))))
     "голос" "голо"
     "бизнес" "бизне"))
 
 (deftest suffix-rules-apply-to-latin-words-only
-  ;; A mixed Cyrillic/Latin token is not a Latin-script word, so its
-  ;; trailing `s` must not be stripped.
-  (let [units [(unit "russian/бизнесs" "бизнесs")]]
-    (is (= ["russian/бизнесs"] (ranked-names units "бизнесs")))
-    (is (= [] (ranked-names units "бизнес")))))
+  ;; A mixed Cyrillic/Latin token is not a Latin-script word, so its trailing
+  ;; `s` must not be stripped. This is the case that actually exercises the
+  ;; guard: the pure-Cyrillic words above end in Cyrillic letters, not ASCII.
+  (let [script-units [(unit "russian/бизнесs" "бизнесs")]]
+    (is (= ["russian/бизнесs"] (ranked-names script-units "бизнесs")))
+    (is (= [] (ranked-names script-units "бизнес")))))

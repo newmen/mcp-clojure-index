@@ -79,12 +79,14 @@
       word))
 
 (defn- latin-script?
-  "True when `word` contains only Latin letters and numbers, so the English
-   suffix rules can be applied without touching Cyrillic or other scripts.
+  "True when `word` is a Latin-script word: it has at least one Latin letter
+   and nothing outside Latin letters and numbers. Other scripts, such as
+   Cyrillic, are left whole.
 
   String -> Boolean"
   [word]
-  (not (re-find #"[^\p{IsLatin}\p{N}]" word)))
+  (and (re-find #"\p{IsLatin}" word)
+       (not (re-find #"[^\p{IsLatin}\p{N}]" word))))
 
 (defn- stem
   "A crude stem of a Latin-script word, so that `orders`, `ordered` and

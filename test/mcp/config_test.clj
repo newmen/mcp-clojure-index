@@ -259,6 +259,32 @@
     (let [cfg (sut/resolve-config {})]
       (is (= "/vscode/project" (:index/root-path cfg))))))
 
+(deftest resolve-config-uses-claude-project-dir
+  (with-redefs [sut/*getenv* (fn [^String env]
+                               (case env
+                                 "CLAUDE_PROJECT_DIR" "/claude/project"
+                                 nil))]
+    (let [cfg (sut/resolve-config {})]
+      (is (= "/claude/project" (:index/root-path cfg))))))
+
+(deftest resolve-config-qd-project-root-beats-claude-project-dir
+  (with-redefs [sut/*getenv* (fn [^String env]
+                               (case env
+                                 "QD_PROJECT_ROOT" "/qd/project"
+                                 "CLAUDE_PROJECT_DIR" "/claude/project"
+                                 nil))]
+    (let [cfg (sut/resolve-config {})]
+      (is (= "/qd/project" (:index/root-path cfg))))))
+
+(deftest resolve-config-claude-project-dir-beats-vscode-cwd
+  (with-redefs [sut/*getenv* (fn [^String env]
+                               (case env
+                                 "CLAUDE_PROJECT_DIR" "/claude/project"
+                                 "VSCODE_CWD" "/vscode/project"
+                                 nil))]
+    (let [cfg (sut/resolve-config {})]
+      (is (= "/claude/project" (:index/root-path cfg))))))
+
 (deftest resolve-config-falls-back-to-user-dir
   (with-redefs [sut/*getenv* (fn [_] nil)
                 sut/*user-dir-fn* (fn [] "/fallback/dir")]

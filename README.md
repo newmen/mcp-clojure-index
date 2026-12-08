@@ -108,7 +108,7 @@ Changing `:ollama/embedding-model` re-embeds the project once: the Qdrant collec
 
 ### 2. Configure
 
-`resources/config.edn` is the default config. The project root is taken from `:index/root-path`, else the `QD_PROJECT_ROOT` or `VSCODE_CWD` environment variable, else the working directory.
+`resources/config.edn` is the default config. The project root is taken from `:index/root-path`, else the `QD_PROJECT_ROOT`, `CLAUDE_PROJECT_DIR` or `VSCODE_CWD` environment variable, else the working directory.
 
 | Key | Default | Description |
 |------|---------|----------|

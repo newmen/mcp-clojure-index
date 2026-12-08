@@ -255,9 +255,10 @@
    Priority for :index/root-path:
      1. Explicit value from config.edn
      2. QD_PROJECT_ROOT env (must be a real directory, not root)
-     3. VSCODE_CWD env (must be a real directory, not root)
-     4. user.dir system property
-     5. \".\" (fallback)
+     3. CLAUDE_PROJECT_DIR env (must be a real directory, not root)
+     4. VSCODE_CWD env (must be a real directory, not root)
+     5. user.dir system property
+     6. \".\" (fallback)
 
    Priority for :qdrant/collection:
      1. Explicit value from config.edn
@@ -275,6 +276,7 @@
   (let [get-env *getenv*
         root-path (or (:index/root-path cfg)
                       (non-root-path (get-env "QD_PROJECT_ROOT"))
+                      (non-root-path (get-env "CLAUDE_PROJECT_DIR"))
                       (non-root-path (get-env "VSCODE_CWD"))
                       (*user-dir-fn*)
                       ".")
